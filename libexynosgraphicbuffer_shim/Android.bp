@@ -1,0 +1,11 @@
+//
+// SPDX-FileCopyrightText: 2026 Langsdorff
+// SPDX-License-Identifier: Apache-2.0
+//
+
+cc_library_shared {
+    name: "libexynosgraphicbuffer_shim",
+    vendor: true,
+    srcs: ["exynosgraphicbuffer_shim.cpp"],
+    header_libs: ["libcutils_headers"],
+}
