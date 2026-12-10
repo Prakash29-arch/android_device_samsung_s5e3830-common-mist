@@ -27,6 +27,6 @@ repo sync -c -j16
 
 ```bash
 source build/envsetup.sh
-breakfast a14
+breakfast a13
 m bacon
 ```
