@@ -1,8 +1,27 @@
-# Device/Vendor/Kernel Manifest
 
+
+1. Sync MistOs:
+```
+repo init -u https://github.com/Project-Mist-OS/manifest.git -b 17.0 --git-lfs
+```
+repo sync -c --force-sync --optimized-fetch --no-tags --no-clone-bundle --prune -j$(nproc --all)
+```
+2. Device/Vendor/Kernel Manifest
+```
 	git clone https://github.com/Prakash29-arch/android_device_samsung_s5e3830-common-mist.git -b main .repo/local_manifests
-
-
-# Usage
-
+```
+3. Usage
+```
 	repo sync -c -j16
+```
+4. Apply the tree patches:
+```
+./device/samsung/s5e3830-common/patches/apply.sh
+```
+5. Build:
+```
+source build/envsetup.sh
+breakfast a14
+m bacon
+```
+
