@@ -1,6 +1,7 @@
 # Device/Vendor/Kernel Manifest
 
-	git clone https://github.com/Prakash29-arch/local_manifests.git -b lineage-24.0 .repo/local_manifests
+	git clone https://github.com/Prakash29-arch/android_device_samsung_s5e3830-common-mist.git -b main .repo/local_manifests
+
 
 # Usage
 
