@@ -20,7 +20,7 @@ repo sync -c -j16
 ## 4. Apply Device Patches
 
 ```bash
-./device/samsung/s5e3830-common/patches/apply.sh
+bash ./device/samsung/s5e3830-common/patches/apply.sh
 ```
 
 ## 5. Build MistOS
