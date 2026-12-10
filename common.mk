@@ -143,7 +143,7 @@ PRODUCT_COPY_FILES += \
 # SoC identity, read by Build.SOC_MODEL and hardware info apps
 PRODUCT_VENDOR_PROPERTIES += \
     ro.soc.manufacturer=Samsung \
-    ro.soc.model=Exynos\ 850 \
+    ro.soc.model=Exynos_850 \
     ro.hardware.chipname=Exynos850 \
     ro.chipname=exynos850
 
