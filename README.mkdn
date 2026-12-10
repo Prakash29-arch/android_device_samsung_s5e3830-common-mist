@@ -1,0 +1,7 @@
+# Device/Vendor/Kernel Manifest
+
+	git clone https://github.com/Prakash29-arch/local_manifests.git -b lineage-24.0 .repo/local_manifests
+
+# Usage
+
+	repo sync -c -j16
