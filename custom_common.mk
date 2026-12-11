@@ -41,11 +41,11 @@ BYPASS_CHARGE_SUPPORTED := false
 
 # About Phone specs (Galaxy A13 4G, SM-A135F)
 PRODUCT_PRODUCT_PROPERTIES += \
-    ro.mist.device.name=Galaxy_A13 \
-    ro.mist.soc=Exynos_850 \
+    ro.mist.device.name=GalaxyA13 \
+    ro.mist.soc=Exynos850 \
     ro.mist.platform=S5E3830 \
     ro.mist.screen=6.6_PLS_LCD \
-    ro.mist.display=1080x2408_60Hz \
+    ro.mist.display=1080x2408-60Hz \
     ro.mist.battery=5000mAh \
     ro.mist.camera=50MP+5MP+2MP+2MP \
     ro.mist.front=8MP
