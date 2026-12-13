@@ -54,7 +54,10 @@ ro.vendor.arm.egl.configs.p010.hal_format=0x104
 ro.vendor.arm.egl.configs.p010.recordable=true
 ro.vendor.arm.egl.configs.q410.hal_format=0x10a
 ro.vendor.arm.egl.configs.q410.recordable=true
+<<<<<<< HEAD
 ro.hwui.use_vulkan=true
+=======
+>>>>>>> 653bb21c1b7c16269e47fd1c1fea7a64b2017538
 ro.opengles.version=196610
 ro.vendor.sec.radio.def_network=9
 ro.telephony.default_network=9,9
