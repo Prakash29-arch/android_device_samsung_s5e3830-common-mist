@@ -1,7 +1,7 @@
-From f7976df554ae998352f5c2d25891efec4f68b7ce Mon Sep 17 00:00:00 2001
-From: Langsdorff <131063968+clangsdorff@users.noreply.github.com>
-Date: Fri, 11 Dec 2026 20:51:42 +0300
-Subject: [PATCH 5/5] SystemUI: add an option to keep the large clock
+From 6fc0e1fcb39fc5f1ee3169d65ac633d63dc27f4b Mon Sep 17 00:00:00 2001
+From: Prakash29-arch <sprakashsakersaker200@gmail.com>
+Date: Sun, 13 Dec 2026 05:53:54 +0000
+Subject: [PATCH] SystemUI: add an option to keep the large clock
 
 the lockscreen and aod switch to the small clock as soon as there is a
 notification. with lockscreen_keep_large_clock set, keep the large one
@@ -16,10 +16,10 @@ on the lockscreen and for pulses, aod keeps it large.
  4 files changed, 50 insertions(+), 2 deletions(-)
 
 diff --git a/packages/SystemUI/src/com/android/systemui/keyguard/data/repository/KeyguardClockRepository.kt b/packages/SystemUI/src/com/android/systemui/keyguard/data/repository/KeyguardClockRepository.kt
-index afeb7f45e555..1892ce9ed6e4 100644
+index 14b0f07af..7eba4b618 100644
 --- a/packages/SystemUI/src/com/android/systemui/keyguard/data/repository/KeyguardClockRepository.kt
 +++ b/packages/SystemUI/src/com/android/systemui/keyguard/data/repository/KeyguardClockRepository.kt
-@@ -46,6 +46,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
+@@ -47,6 +47,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
  import kotlinx.coroutines.flow.SharingStarted
  import kotlinx.coroutines.flow.StateFlow
  import kotlinx.coroutines.flow.asStateFlow
@@ -27,7 +27,7 @@ index afeb7f45e555..1892ce9ed6e4 100644
  import kotlinx.coroutines.flow.callbackFlow
  import kotlinx.coroutines.flow.flowOf
  import kotlinx.coroutines.flow.map
-@@ -65,6 +66,9 @@ interface KeyguardClockRepository {
+@@ -66,6 +67,9 @@ interface KeyguardClockRepository {
      /** clock size selected in picker, DYNAMIC or SMALL */
      val selectedClockSize: StateFlow<ClockSizeSetting>
  
@@ -37,7 +37,7 @@ index afeb7f45e555..1892ce9ed6e4 100644
      /** clock id, selected from clock carousel in wallpaper picker */
      val currentClockId: Flow<ClockId>
  
-@@ -79,6 +83,8 @@ interface KeyguardClockRepository {
+@@ -80,6 +84,8 @@ interface KeyguardClockRepository {
      fun setClockSize(size: ClockSize)
  }
  
@@ -46,7 +46,7 @@ index afeb7f45e555..1892ce9ed6e4 100644
  @SysUISingleton
  class KeyguardClockRepositoryImpl
  @Inject
-@@ -127,6 +133,23 @@ constructor(
+@@ -141,6 +147,23 @@ constructor(
                  initialValue = getClockSize(),
              )
  
@@ -70,7 +70,7 @@ index afeb7f45e555..1892ce9ed6e4 100644
      override val currentClockId: Flow<ClockId> =
          callbackFlow {
                  fun send() {
-@@ -160,6 +183,10 @@ constructor(
+@@ -174,6 +197,10 @@ constructor(
                  initialValue = null,
              )
  
@@ -79,10 +79,10 @@ index afeb7f45e555..1892ce9ed6e4 100644
 +    }
 +
      private fun getClockSize(): ClockSizeSetting {
-         return ClockSizeSetting.fromSettingValue(
-             secureSettings.getIntForUser(
+         val isDoubleLineClock = secureSettings.getIntForUser(
+             Settings.Secure.LOCKSCREEN_USE_DOUBLE_LINE_CLOCK,
 diff --git a/packages/SystemUI/src/com/android/systemui/keyguard/domain/interactor/KeyguardClockInteractor.kt b/packages/SystemUI/src/com/android/systemui/keyguard/domain/interactor/KeyguardClockInteractor.kt
-index 689b330a5948..73cadb179916 100644
+index 689b330a5..73cadb179 100644
 --- a/packages/SystemUI/src/com/android/systemui/keyguard/domain/interactor/KeyguardClockInteractor.kt
 +++ b/packages/SystemUI/src/com/android/systemui/keyguard/domain/interactor/KeyguardClockInteractor.kt
 @@ -80,6 +80,8 @@ constructor(
@@ -115,10 +115,10 @@ index 689b330a5948..73cadb179916 100644
                      hasMedia && !isDozing -> ClockSize.SMALL
                      else -> ClockSize.LARGE
 diff --git a/packages/SystemUI/src/com/android/systemui/shade/NotificationPanelViewController.java b/packages/SystemUI/src/com/android/systemui/shade/NotificationPanelViewController.java
-index f4be0c18094a..bc7efbed013c 100644
+index fa8283c52..00f0c1cea 100644
 --- a/packages/SystemUI/src/com/android/systemui/shade/NotificationPanelViewController.java
 +++ b/packages/SystemUI/src/com/android/systemui/shade/NotificationPanelViewController.java
-@@ -1212,6 +1212,12 @@ public final class NotificationPanelViewController implements
+@@ -1259,6 +1259,12 @@ public final class NotificationPanelViewController implements
      }
  
      private ClockSize computeDesiredClockSizeForSingleShade() {
@@ -131,7 +131,7 @@ index f4be0c18094a..bc7efbed013c 100644
          if (hasVisibleNotifications()) {
              return ClockSize.SMALL;
          }
-@@ -2463,6 +2469,9 @@ public final class NotificationPanelViewController implements
+@@ -2553,6 +2559,9 @@ public final class NotificationPanelViewController implements
          }
          mNotificationStackScrollLayoutController.setPulsing(pulsing, animatePulse);
  
@@ -142,7 +142,7 @@ index f4be0c18094a..bc7efbed013c 100644
      }
  
 diff --git a/packages/SystemUI/src/com/android/systemui/statusbar/notification/stack/NotificationStackSizeCalculator.kt b/packages/SystemUI/src/com/android/systemui/statusbar/notification/stack/NotificationStackSizeCalculator.kt
-index 93dfc5196a38..9439781e990d 100644
+index 0c11567da..af46ded6d 100644
 --- a/packages/SystemUI/src/com/android/systemui/statusbar/notification/stack/NotificationStackSizeCalculator.kt
 +++ b/packages/SystemUI/src/com/android/systemui/statusbar/notification/stack/NotificationStackSizeCalculator.kt
 @@ -22,6 +22,7 @@ import android.view.View.GONE
@@ -161,7 +161,7 @@ index 93dfc5196a38..9439781e990d 100644
  ) {
  
      /**
-@@ -268,6 +270,10 @@ constructor(
+@@ -271,6 +273,10 @@ constructor(
              val increaseMaxForMedia = maxNotificationsExcludesMedia && isMediaShowingInStack
              val lockscreenMax = maxKeyguardNotifications.safeIncrementIf(increaseMaxForMedia)
              maxNotifications = min(lockscreenMax, maxNotifications)

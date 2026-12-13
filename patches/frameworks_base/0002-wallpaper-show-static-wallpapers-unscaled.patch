@@ -1,7 +1,7 @@
-From 2ae34ba5270e5bcbbad2a9db8100c2001477a76d Mon Sep 17 00:00:00 2001
-From: Langsdorff <131063968+clangsdorff@users.noreply.github.com>
-Date: Tue, 8 Dec 2026 17:34:43 +0300
-Subject: [PATCH 2/5] wallpaper: show static wallpapers unscaled
+From f798bf050d8f385c9c6a916065c95b0075e8bbe4 Mon Sep 17 00:00:00 2001
+From: Prakash29-arch <sprakashsakersaker200@gmail.com>
+Date: Sun, 13 Dec 2026 05:50:30 +0000
+Subject: [PATCH] wallpaper: show static wallpapers unscaled
 
 the exynos 850 dpu can't scale layers, so a scaled wallpaper falls back
 to the gpu or the m2m scaler on the home screen. the cropper rarely
@@ -13,13 +13,13 @@ less than a percent larger than the display 1:1 and draw the default
 wallpaper at the portrait display size.
 ---
  .../service/wallpaper/WallpaperService.java   |  4 +-
- .../systemui/wallpapers/ImageWallpaper.java   | 16 ++++++-
- .../server/wallpaper/WallpaperCropper.java    | 43 +++++++++++++------
+ .../systemui/wallpapers/ImageWallpaper.java   | 17 ++++++-
+ .../server/wallpaper/WallpaperCropper.java    | 44 +++++++++++++------
  .../server/wm/WallpaperController.java        |  4 +-
- 4 files changed, 50 insertions(+), 17 deletions(-)
+ 4 files changed, 51 insertions(+), 18 deletions(-)
 
 diff --git a/core/java/android/service/wallpaper/WallpaperService.java b/core/java/android/service/wallpaper/WallpaperService.java
-index f65d5d13e33c..048ff7f36014 100644
+index f65d5d13e..048ff7f36 100644
 --- a/core/java/android/service/wallpaper/WallpaperService.java
 +++ b/core/java/android/service/wallpaper/WallpaperService.java
 @@ -1308,9 +1308,11 @@ public abstract class WallpaperService extends Service {
@@ -36,10 +36,10 @@ index f65d5d13e33c..048ff7f36014 100644
                          mLayout.height = (int) (myHeight * layoutScale + .5f);
                          mLayout.flags |= WindowManager.LayoutParams.FLAG_SCALED;
 diff --git a/packages/SystemUI/src/com/android/systemui/wallpapers/ImageWallpaper.java b/packages/SystemUI/src/com/android/systemui/wallpapers/ImageWallpaper.java
-index 95f086694658..5f0e1f9cd8f4 100644
+index 3cdaa50d7..d3a1b7beb 100644
 --- a/packages/SystemUI/src/com/android/systemui/wallpapers/ImageWallpaper.java
 +++ b/packages/SystemUI/src/com/android/systemui/wallpapers/ImageWallpaper.java
-@@ -26,6 +26,7 @@ import android.app.WallpaperManager;
+@@ -26,10 +26,10 @@ import android.app.WallpaperManager;
  import android.content.Context;
  import android.graphics.Bitmap;
  import android.graphics.Canvas;
@@ -47,7 +47,11 @@ index 95f086694658..5f0e1f9cd8f4 100644
  import android.graphics.RecordingCanvas;
  import android.graphics.Rect;
  import android.graphics.RectF;
-@@ -36,6 +37,7 @@ import android.os.Looper;
+-import android.graphics.Paint;
+ import android.hardware.display.DisplayManager;
+ import android.hardware.display.DisplayManager.DisplayListener;
+ import android.os.Handler;
+@@ -39,6 +39,7 @@ import android.os.SystemProperties;
  import android.os.Trace;
  import android.service.wallpaper.WallpaperService;
  import android.util.Log;
@@ -55,7 +59,7 @@ index 95f086694658..5f0e1f9cd8f4 100644
  import android.view.Surface;
  import android.view.SurfaceHolder;
  
-@@ -194,6 +196,18 @@ public class ImageWallpaper extends WallpaperService {
+@@ -204,6 +205,18 @@ public class ImageWallpaper extends WallpaperService {
                      mUserTracker.getUserId());
              int width = Math.max(MIN_SURFACE_WIDTH, dimensions.width());
              int height = Math.max(MIN_SURFACE_HEIGHT, dimensions.height());
@@ -74,20 +78,20 @@ index 95f086694658..5f0e1f9cd8f4 100644
              mSurfaceHolder.setFixedSize(width, height);
  
              getDisplayContext().getSystemService(DisplayManager.class)
-@@ -298,7 +312,7 @@ public class ImageWallpaper extends WallpaperService {
-             if (canvas != null) {
-                 Rect dest = mSurfaceHolder.getSurfaceFrame();
-                 try {
--                    canvas.drawBitmap(bitmap, null, dest, null);
-+                    canvas.drawBitmap(bitmap, null, dest, new Paint(Paint.FILTER_BITMAP_FLAG));
+@@ -417,7 +430,7 @@ public class ImageWallpaper extends WallpaperService {
+                         mCachedEffectHash = effectHash;
+                     }
+ 
+-                    canvas.drawBitmap(processedBitmap, null, dest, null);
++                    canvas.drawBitmap(processedBitmap, null, dest, new Paint(Paint.FILTER_BITMAP_FLAG));
                      mDrawn = true;
                  } finally {
-                     surface.unlockCanvasAndPost(canvas);
+                     if (processedBitmap != null
 diff --git a/services/core/java/com/android/server/wallpaper/WallpaperCropper.java b/services/core/java/com/android/server/wallpaper/WallpaperCropper.java
-index 77b814b2bcdd..855c3cd1ad63 100644
+index 7e9461405..d0d6d8e11 100644
 --- a/services/core/java/com/android/server/wallpaper/WallpaperCropper.java
 +++ b/services/core/java/com/android/server/wallpaper/WallpaperCropper.java
-@@ -654,18 +654,29 @@ public class WallpaperCropper {
+@@ -659,18 +659,29 @@ public class WallpaperCropper {
                      || cropHint.width() > GLHelper.getMaxTextureSize();
  
              float sampleSize = Float.MAX_VALUE;
@@ -127,16 +131,17 @@ index 77b814b2bcdd..855c3cd1ad63 100644
 +                    sampleSize = Math.min(sampleSize, sampleSizeForThisOrientation);
 +                }
              }
-             // If the total crop has more width or height than either the max texture size
-             // or twice the largest display dimension, downsample the image
-@@ -675,8 +686,12 @@ public class WallpaperCropper {
-             float minimumSampleSize = Math.max(1f, Math.max(
+             // If the total crop has more width or height than either the max texture size,
+             // twice the largest display dimension, or the largest useful runtime zoomed
+@@ -682,8 +693,13 @@ public class WallpaperCropper {
                      (float) cropHint.height() / maxCropSize,
-                     (float) cropHint.width()) / maxCropSize);
--            sampleSize = Math.max(sampleSize, minimumSampleSize);
+                     (float) cropHint.width() / maxCropSize));
+             float runtimeSampleSize = getMaxZoomCropSampleSize(cropHint);
+-            sampleSize = Math.max(sampleSize, Math.max(minimumSampleSize, runtimeSampleSize));
 -            needScale = sampleSize > 1f;
-+            if (minimumSampleSize > 1f) {
-+                sampleSize = Math.max(sampleSize, minimumSampleSize);
++            float minSample = Math.max(minimumSampleSize, runtimeSampleSize);
++            if (minSample > 1f) {
++                sampleSize = Math.max(sampleSize, minSample);
 +            }
 +            // a few pixels larger than the display, rounding must not leave it smaller
 +            if (fitPortrait) sampleSize *= 0.999f;
@@ -145,10 +150,10 @@ index 77b814b2bcdd..855c3cd1ad63 100644
              if (DEBUG_CROP) {
                  Slog.v(TAG, "crop: w=" + cropHint.width() + " h=" + cropHint.height());
 diff --git a/services/core/java/com/android/server/wm/WallpaperController.java b/services/core/java/com/android/server/wm/WallpaperController.java
-index c00c91d6fd42..93c129968f7a 100644
+index bb16741af..9eda7c318 100644
 --- a/services/core/java/com/android/server/wm/WallpaperController.java
 +++ b/services/core/java/com/android/server/wm/WallpaperController.java
-@@ -302,9 +302,11 @@ class WallpaperController {
+@@ -305,9 +305,11 @@ class WallpaperController {
           * The values cropZoom, cropOffsetX and cropOffsetY are only used if multiCrop is true.
           * Zoom and offsets to be applied in order to show wallpaperFrame on screen.
           */
