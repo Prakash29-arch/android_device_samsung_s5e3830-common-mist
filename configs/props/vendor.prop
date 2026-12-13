@@ -156,5 +156,9 @@ ro.vendor.vibrator_hal.texture_tick_duration=10
 ro.soc.manufacturer=Samsung
 ro.soc.model=Exynos 850
 
+
+debug.renderengine.backend=skiaglthreaded
+
+
 # Factory Reset Protection
 ro.frp.pst=/dev/block/by-name/persistent
