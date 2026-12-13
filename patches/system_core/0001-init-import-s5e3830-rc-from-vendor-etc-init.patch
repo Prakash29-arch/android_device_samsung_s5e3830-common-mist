@@ -1,0 +1,26 @@
+From 7795c39fd83932f1d8c55d768e450af715b6a1d3 Mon Sep 17 00:00:00 2001
+From: Langsdorff <131063968+clangsdorff@users.noreply.github.com>
+Date: Sat, 12 Dec 2026 05:24:45 +0000
+Subject: [PATCH] init: import s5e3830 rc from /vendor/etc/init
+
+The vendor init.s5e3830.rc lives in /vendor/etc/init, not in the hw subdirectory the stock import expects.
+---
+ rootdir/init.rc | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/rootdir/init.rc b/rootdir/init.rc
+index 56024b9..0b1d734 100644
+--- a/rootdir/init.rc
++++ b/rootdir/init.rc
+@@ -7,7 +7,7 @@
+ import /init.environ.rc
+ import /system/etc/init/hw/init.usb.rc
+ import /init.${ro.hardware}.rc
+-import /vendor/etc/init/hw/init.${ro.hardware}.rc
++import /vendor/etc/init/init.s5e3830.rc
+ import /system/etc/init/hw/init.usb.configfs.rc
+ import /system/etc/init/hw/init.${ro.zygote}.rc
+ 
+-- 
+2.43.0
+

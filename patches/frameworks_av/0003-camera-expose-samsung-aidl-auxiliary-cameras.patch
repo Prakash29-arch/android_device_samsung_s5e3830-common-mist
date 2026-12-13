@@ -1,4 +1,4 @@
-From a92ae1ac7b9b032ab9203c809ccfa31187ad4066 Mon Sep 17 00:00:00 2001
+From 01289de6b9224070795660c92d9d0aaeba89f17b Mon Sep 17 00:00:00 2001
 From: Langsdorff <131063968+clangsdorff@users.noreply.github.com>
 Date: Sat, 7 Nov 2026 14:07:42 +0000
 Subject: [PATCH 3/3] camera: expose samsung aidl auxiliary cameras
@@ -12,9 +12,29 @@ query the vendor extension binder via AIBinder_getExtension and call
 getCameraIdListAll() if present. also treat auxiliary cameras as public
 so camera applications without system privileges can access macro mode.
 ---
+ .../common/CameraProviderManager.cpp           |  8 --------
  .../common/aidl/AidlProviderInfo.cpp           | 18 ++++++++++++++++++
- 1 file changed, 18 insertions(+)
+ 2 files changed, 18 insertions(+), 8 deletions(-)
 
+diff --git a/services/camera/libcameraservice/common/CameraProviderManager.cpp b/services/camera/libcameraservice/common/CameraProviderManager.cpp
+index 019934c1e2..a78038846a 100644
+--- a/services/camera/libcameraservice/common/CameraProviderManager.cpp
++++ b/services/camera/libcameraservice/common/CameraProviderManager.cpp
+@@ -1133,14 +1133,6 @@ SystemCameraKind CameraProviderManager::ProviderInfo::DeviceInfo3::getSystemCame
+         return SystemCameraKind::HIDDEN_SECURE_CAMERA;
+     }
+ 
+-    // Go through the capabilities and check if it has
+-    // ANDROID_REQUEST_AVAILABLE_CAPABILITIES_SYSTEM_CAMERA
+-    for (size_t i = 0; i < entryCap.count; ++i) {
+-        uint8_t capability = entryCap.data.u8[i];
+-        if (capability == ANDROID_REQUEST_AVAILABLE_CAPABILITIES_SYSTEM_CAMERA) {
+-            return SystemCameraKind::SYSTEM_ONLY_CAMERA;
+-        }
+-    }
+     return SystemCameraKind::PUBLIC;
+ }
+ 
 diff --git a/services/camera/libcameraservice/common/aidl/AidlProviderInfo.cpp b/services/camera/libcameraservice/common/aidl/AidlProviderInfo.cpp
 index 4c19ccf20e..b00d18a997 100644
 --- a/services/camera/libcameraservice/common/aidl/AidlProviderInfo.cpp
