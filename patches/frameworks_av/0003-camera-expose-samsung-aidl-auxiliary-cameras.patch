@@ -1,4 +1,4 @@
-From 01289de6b9224070795660c92d9d0aaeba89f17b Mon Sep 17 00:00:00 2001
+From a92ae1ac7b9b032ab9203c809ccfa31187ad4066 Mon Sep 17 00:00:00 2001
 From: Langsdorff <131063968+clangsdorff@users.noreply.github.com>
 Date: Sat, 7 Nov 2026 14:07:42 +0000
 Subject: [PATCH 3/3] camera: expose samsung aidl auxiliary cameras
@@ -17,10 +17,10 @@ so camera applications without system privileges can access macro mode.
  2 files changed, 18 insertions(+), 8 deletions(-)
 
 diff --git a/services/camera/libcameraservice/common/CameraProviderManager.cpp b/services/camera/libcameraservice/common/CameraProviderManager.cpp
-index 019934c1e2..a78038846a 100644
+index 3db928f2bf..77bd9314b1 100644
 --- a/services/camera/libcameraservice/common/CameraProviderManager.cpp
 +++ b/services/camera/libcameraservice/common/CameraProviderManager.cpp
-@@ -1133,14 +1133,6 @@ SystemCameraKind CameraProviderManager::ProviderInfo::DeviceInfo3::getSystemCame
+@@ -1172,14 +1172,6 @@ SystemCameraKind CameraProviderManager::ProviderInfo::DeviceInfo3::getSystemCame
          return SystemCameraKind::HIDDEN_SECURE_CAMERA;
      }
  
